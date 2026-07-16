@@ -41,6 +41,18 @@ class BuildPackageTests(unittest.TestCase):
                     "scripts/build_package.py",
                     "tests/validate_skill.py",
                     "tests/test_build_package.py",
+                    "helpers/workflow_evolution.py",
+                    "skills/workflow-evolution/SKILL.md",
+                    "references/workflow-evolution-contract.md",
+                    "fallback/evolution-degraded-workflows.md",
+                    "bundled/templates/evolution-candidate.md",
+                    "bundled/templates/evolution-experiment.md",
+                    "bundled/templates/evolution-evaluation.md",
+                    "bundled/templates/evolution-upgrade-proposal.md",
+                    "bundled/templates/evolution-version-record.md",
+                    "tests/test_workflow_evolution.py",
+                    "tests/workflow-evolution-cases.md",
+                    "tests/workflow-evolution-comparison.md",
                 ):
                     self.assertIn(f"marketing-agent/{relative}", names)
                 archive.extractall(extract_root)

@@ -35,6 +35,10 @@ description: 从公司已发布、已审核和有领导修改证据的文章中�
 
 若相对路径因平台导入方式变化，按文件名在当前 `marketing-agent` 包内定位，不从外网临时下载替代规则。
 
+## 组织方法叠加层
+
+如总控已对授权 `marketing-agent-evolution/` 工作区完成校验，并返回 `brand-voice` 领域的 `accepted-overlay`，只把它作为提取与验证方法的细化规则；不得把组织工作流版本混入公司声音档案或领导个人偏好。候选、实验和未批准提案不得用于正式任务；重复有效的方法改进在任务完成后进入 `../workflow-evolution/SKILL.md`。
+
 ## 第零步：自动发现文章，不把找资料交还给员工
 
 用户提出提炼公司 / 领导风格后，先执行 `references/published-source-discovery.md`：

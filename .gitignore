@@ -9,6 +9,8 @@ __pycache__/
 venv/
 dist/
 edit/
+marketing-agent-evolution/
+.workflow-evolution.lock
 *.mp4
 *.mov
 *.mkv

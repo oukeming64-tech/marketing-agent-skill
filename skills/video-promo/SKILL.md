@@ -27,6 +27,10 @@ description: 市场部宣传视频入口。区分已有素材剪辑与从零制�
 
 如发现已安装的专业视频 Skill，完整读取它的 `SKILL.md`，但不得从个人开发目录硬编码查找，也不得把它的缺失直接等同于 V1。
 
+## 组织方法叠加层
+
+如总控已对授权 `marketing-agent-evolution/` 工作区完成校验，并返回 `video` 领域的 `accepted-overlay`，在方向确认、素材权利、工具授权和 V 级证据边界之下加载。候选、实验和未批准提案不得用于正式任务；重复有效的视频方法改进在任务完成后进入 `../workflow-evolution/SKILL.md`。
+
 ## 第一步：能力实测
 
 将结果写入任务目录的 `edit/capability-report.md`。平台允许 Python 时可运行：

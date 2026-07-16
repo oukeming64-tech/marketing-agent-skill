@@ -24,6 +24,10 @@ description: 基于公司事实、公司声音和领导偏好完成中文宣传�
 
 若用户要求从历史文章提炼或更新风格，先完整读取并执行 `../brand-voice-builder/SKILL.md`。
 
+## 组织方法叠加层
+
+如总控已对授权 `marketing-agent-evolution/` 工作区完成校验，并返回 `copywriting` 领域的 `accepted-overlay`，在不改变下述事实与风格优先级的前提下读取该版本。候选、实验和未批准提案不得用于正式任务。重复出现的改稿方法在本次交付后进入 `../workflow-evolution/SKILL.md`，不能直接改写本 Skill。
+
 ## 规则优先级
 
 发生冲突时按以下顺序裁决：
