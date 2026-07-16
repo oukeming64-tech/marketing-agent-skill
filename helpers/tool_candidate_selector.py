@@ -16,6 +16,7 @@ import platform
 import shutil
 from dataclasses import asdict, dataclass
 from datetime import datetime
+from itertools import combinations
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -197,6 +198,46 @@ ACTION_PRIORITY = {
 }
 
 
+CandidateOption = tuple[int, int, dict[str, Any], tuple[str, str, str]]
+
+
+def select_minimum_candidate_ids(
+    options_by_capability: dict[str, list[CandidateOption]],
+    candidate_order: list[str],
+) -> tuple[str, ...]:
+    """Select the smallest candidate set without weakening route priority.
+
+    Each capability first keeps only its best available action priority. Among
+    those equally preferred options, the selector solves a deterministic set
+    cover: fewest distinct candidates first, then catalog order.
+    """
+
+    eligible_by_capability: dict[str, set[str]] = {}
+    for capability, options in options_by_capability.items():
+        if not options:
+            continue
+        best_priority = min(option[0] for option in options)
+        eligible_by_capability[capability] = {
+            option[2]["id"] for option in options if option[0] == best_priority
+        }
+
+    if not eligible_by_capability:
+        return ()
+
+    relevant_ids = [
+        candidate_id
+        for candidate_id in candidate_order
+        if any(candidate_id in eligible for eligible in eligible_by_capability.values())
+    ]
+    for size in range(1, len(relevant_ids) + 1):
+        for selected in combinations(relevant_ids, size):
+            selected_set = set(selected)
+            if all(selected_set & eligible for eligible in eligible_by_capability.values()):
+                return selected
+
+    raise RuntimeError("unable to cover capabilities with eligible candidates")
+
+
 def choose_routes(
     catalog: dict[str, Any],
     needs: Iterable[str],
@@ -221,10 +262,11 @@ def choose_routes(
             )
     by_id = {item.candidate_id: item for item in detections}
     alternatives: dict[str, list[dict[str, str]]] = {}
-    routes: list[Route] = []
+    requested_capabilities = list(dict.fromkeys(needs))
+    options_by_capability: dict[str, list[CandidateOption]] = {}
 
-    for capability in dict.fromkeys(needs):
-        options: list[tuple[int, int, dict[str, Any], tuple[str, str, str]]] = []
+    for capability in requested_capabilities:
+        options: list[CandidateOption] = []
         for index, candidate in enumerate(candidates):
             if capability not in candidate.get("capabilities", []):
                 continue
@@ -247,10 +289,27 @@ def choose_routes(
             {"candidate_id": item[2]["id"], "action": item[3][0], "reason": item[3][1]}
             for item in options
         ]
+        options_by_capability[capability] = options
+
+    selected_ids = set(
+        select_minimum_candidate_ids(
+            options_by_capability,
+            [candidate["id"] for candidate in candidates],
+        )
+    )
+    routes: list[Route] = []
+    for capability in requested_capabilities:
+        options = options_by_capability[capability]
         if not options:
             routes.append(Route(capability, "manual_handoff", None, "没有当前可执行或可获取的兼容候选", "无需安装；按降级路径接力"))
             continue
-        _, _, candidate, action = options[0]
+        best_priority = options[0][0]
+        selected_options = [
+            option
+            for option in options
+            if option[0] == best_priority and option[2]["id"] in selected_ids
+        ]
+        _, _, candidate, action = selected_options[0]
         routes.append(Route(capability, action[0], candidate["id"], action[1], action[2]))
 
     return routes, detections, alternatives
@@ -268,6 +327,9 @@ def render_markdown(
     upload: str,
     paid: str,
 ) -> str:
+    selected_candidates = list(
+        dict.fromkeys(route.candidate_id for route in routes if route.candidate_id)
+    )
     route_rows = [
         f"| {route.capability} | {route.action} | {route.candidate_id or '-'} | {route.reason} | {route.approval} |"
         for route in routes
@@ -293,6 +355,7 @@ def render_markdown(
             f"- 外部上传：{upload}",
             f"- 付费 / 额度：{paid}",
             "- 安全边界：本工具只生成计划；未下载、未安装、未登录、未上传、未付费。",
+            f"- 最小候选组合：{', '.join(selected_candidates) if selected_candidates else '无（人工接力）'}",
             "",
             "## 首选路由",
             "",
@@ -368,6 +431,9 @@ def main() -> int:
     )
 
     if args.json:
+        selected_candidates = list(
+            dict.fromkeys(route.candidate_id for route in routes if route.candidate_id)
+        )
         result = json.dumps(
             {
                 "catalog_version": catalog.get("catalog_version"),
@@ -381,6 +447,7 @@ def main() -> int:
                     "host_detection": detect_installed,
                 },
                 "routes": [asdict(route) for route in routes],
+                "selected_candidates": selected_candidates,
                 "detections": [asdict(item) for item in detections],
                 "alternatives": alternatives,
             },

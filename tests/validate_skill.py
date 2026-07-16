@@ -63,6 +63,7 @@ REQUIRED_FILES = [
     "helpers/writing_source_locator.py",
     "scripts/build_package.py",
     "tests/test_capability_probe.py",
+    "tests/test_build_package.py",
     "tests/test_tool_candidate_selector.py",
     "tests/test_image_metadata_probe.py",
     "tests/test_writing_corpus_probe.py",
@@ -265,8 +266,8 @@ def main() -> int:
         errors.append("promotional webpage must not be part of the input contract")
 
     version_path = ROOT / "VERSION"
-    if version_path.is_file() and version_path.read_text(encoding="utf-8").strip() != "0.4.0":
-        errors.append("VERSION must be 0.4.0")
+    if version_path.is_file() and version_path.read_text(encoding="utf-8").strip() != "0.4.1":
+        errors.append("VERSION must be 0.4.1")
     license_path = ROOT / "LICENSE"
     if license_path.is_file() and "Apache License" not in license_path.read_text(encoding="utf-8"):
         errors.append("LICENSE must contain Apache License 2.0 text")

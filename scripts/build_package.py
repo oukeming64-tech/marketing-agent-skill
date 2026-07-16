@@ -13,8 +13,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_ROOT = "marketing-agent"
 INCLUDED_TOP_LEVEL = {
+    ".github",
+    ".gitignore",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
     "SKILL.md",
     "README.md",
+    "SECURITY.md",
     "VERSION",
     "LICENSE",
     "rules",
@@ -24,6 +29,8 @@ INCLUDED_TOP_LEVEL = {
     "bundled",
     "fallback",
     "adapters",
+    "scripts",
+    "tests",
 }
 FORBIDDEN_SUFFIXES = {
     ".mp4", ".mov", ".avi", ".mkv", ".wav", ".mp3", ".zip", ".tar", ".gz", ".7z",

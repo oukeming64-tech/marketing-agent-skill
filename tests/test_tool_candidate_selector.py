@@ -117,6 +117,51 @@ class ToolCandidateSelectorTests(unittest.TestCase):
         self.assertEqual(routes[0].action, "offline_transfer_plan")
         self.assertTrue(all(item.status == "not_checked" for item in detections if item.candidate_id == "ffmpeg"))
 
+    def test_minimizes_distinct_candidates_across_capabilities(self) -> None:
+        with patch.object(selector.shutil, "which", return_value=None), patch.object(
+            selector.importlib.util, "find_spec", return_value=None
+        ), patch.object(selector, "registered_skill_path", return_value=None):
+            routes, _, _ = selector.choose_routes(
+                self.catalog,
+                ["video_render", "timeline_edit"],
+                "windows",
+                "x86_64",
+                "available",
+                "allowed",
+                "forbidden",
+                "forbidden",
+                set(),
+                set(),
+                False,
+            )
+
+        self.assertEqual([route.candidate_id for route in routes], ["kdenlive", "kdenlive"])
+
+    def test_minimum_set_does_not_weaken_action_priority(self) -> None:
+        def installed_ffmpeg_only(command: str) -> str | None:
+            return f"/usr/bin/{command}" if command in {"ffmpeg", "ffprobe"} else None
+
+        with patch.object(selector.shutil, "which", side_effect=installed_ffmpeg_only), patch.object(
+            selector.importlib.util, "find_spec", return_value=None
+        ), patch.object(selector, "registered_skill_path", return_value=None):
+            routes, _, _ = selector.choose_routes(
+                self.catalog,
+                ["video_render", "timeline_edit"],
+                "macos",
+                "arm64",
+                "available",
+                "allowed",
+                "forbidden",
+                "forbidden",
+                set(),
+                set(),
+            )
+
+        self.assertEqual(routes[0].candidate_id, "ffmpeg")
+        self.assertEqual(routes[0].action, "verify_installed")
+        self.assertEqual(routes[1].candidate_id, "kdenlive")
+        self.assertEqual(routes[1].action, "download_plan")
+
 
 if __name__ == "__main__":
     unittest.main()

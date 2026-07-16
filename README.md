@@ -2,7 +2,7 @@
 
 一个面向市场部的开源总控 Skill：员工只需要说明业务目标与事实边界，Agent 先侦测当前电脑和平台能力，再选择写作、公司声音、图像或视频工作流。
 
-当前版本：`0.4.0`
+当前版本：`0.4.1`
 
 ## 核心原则
 
@@ -70,6 +70,8 @@ python3 helpers/tool_candidate_selector.py \
   --output /path/to/task/edit/tool-acquisition-plan.md
 ```
 
+选择器先为每项能力保留当前最高优先级路径（获批在线、已安装、可获取等），再在同级候选中跨能力选择不重复工具最少的组合；同样大小时按公开清单顺序稳定裁决。
+
 视频能力探测器默认不联网、不安装、不登录、不上传：
 
 ```bash
@@ -95,7 +97,10 @@ python3 helpers/video_capability_probe.py \
 
 ```text
 marketing-agent/
+├── .github/workflows/          # GitHub Actions 验证
 ├── SKILL.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md / SECURITY.md
 ├── rules/                     # 人机边界、公司事实、审批权限
 ├── skills/                    # 写作、风格、图像、视频入口
 ├── references/                # 质量合同、工具候选清单与路由
@@ -116,6 +121,7 @@ python3 scripts/build_package.py --output-dir ../dist
 ```
 
 打包脚本排除 Git 元数据、缓存、密钥文件、任务产物和媒体二进制；压缩包内部根目录固定为 `marketing-agent/`。
+发布包同时携带验证、测试、重建脚本与开源协作文档，因此解压后上述三条命令和 README 相对链接可直接使用。
 
 ## 交付等级
 
