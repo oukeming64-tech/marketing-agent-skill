@@ -28,6 +28,7 @@ REQUIRED_FILES = [
     "skills/brand-voice-builder/SKILL.md",
     "skills/video-promo/SKILL.md",
     "skills/image-creation/SKILL.md",
+    "skills/workflow-evolution/SKILL.md",
     "references/writing-quality-contract.md",
     "references/brand-voice-contract.md",
     "references/published-source-discovery.md",
@@ -35,12 +36,14 @@ REQUIRED_FILES = [
     "references/tool-candidates.md",
     "references/tool-candidates.json",
     "references/image-prompt-contract.md",
+    "references/workflow-evolution-contract.md",
     "fallback/capability-matrix.md",
     "fallback/degraded-workflows.md",
     "fallback/manual-handoff.md",
     "fallback/image-capability-matrix.md",
     "fallback/image-degraded-workflows.md",
     "fallback/writing-degraded-workflows.md",
+    "fallback/evolution-degraded-workflows.md",
     "bundled/manifest.md",
     "bundled/templates/video-brief.md",
     "bundled/templates/storyboard.md",
@@ -56,11 +59,17 @@ REQUIRED_FILES = [
     "bundled/templates/leader-style-overlay.md",
     "bundled/templates/copy-brief.md",
     "bundled/templates/copy-review.md",
+    "bundled/templates/evolution-candidate.md",
+    "bundled/templates/evolution-experiment.md",
+    "bundled/templates/evolution-evaluation.md",
+    "bundled/templates/evolution-upgrade-proposal.md",
+    "bundled/templates/evolution-version-record.md",
     "helpers/video_capability_probe.py",
     "helpers/tool_candidate_selector.py",
     "helpers/image_metadata_probe.py",
     "helpers/writing_corpus_probe.py",
     "helpers/writing_source_locator.py",
+    "helpers/workflow_evolution.py",
     "scripts/build_package.py",
     "tests/test_capability_probe.py",
     "tests/test_build_package.py",
@@ -68,12 +77,15 @@ REQUIRED_FILES = [
     "tests/test_image_metadata_probe.py",
     "tests/test_writing_corpus_probe.py",
     "tests/test_writing_source_locator.py",
+    "tests/test_workflow_evolution.py",
     "tests/brand-voice-cases.md",
     "tests/copywriting-cases.md",
     "tests/video-cases.md",
     "tests/video-routing-comparison.md",
     "tests/image-cases.md",
     "tests/operating-boundary-cases.md",
+    "tests/workflow-evolution-cases.md",
+    "tests/workflow-evolution-comparison.md",
     "adapters/qclaw/README.md",
     "adapters/workbuddy/README.md",
 ]
@@ -93,6 +105,8 @@ TOP_LEVEL_REQUIRED_TERMS = [
     "候选清单只是公开、可审计的选择范围",
     "宣传网页：当前不在本 Agent 范围",
     "edit/tool-acquisition-plan.md",
+    "融合式工作流进化",
+    "候选不得静默改写主干",
 ]
 
 BOUNDARY_REQUIRED_TERMS = [
@@ -105,6 +119,8 @@ BOUNDARY_REQUIRED_TERMS = [
     "清单出现工具不等于授权",
     "最小能力申请卡",
     "最终发布确认",
+    "组织工作流进化边界",
+    "current.json",
 ]
 
 VIDEO_REQUIRED_TERMS = [
@@ -122,6 +138,25 @@ VIDEO_REQUIRED_TERMS = [
 COPYWRITING_REQUIRED_TERMS = ["事实底账", "去 AI 味", "W3 审核稿级", "W2 候选稿级", "W1 结构稿级", "不编造"]
 BRAND_VOICE_REQUIRED_TERMS = ["发布过不等于领导喜欢", "训练集", "保留集", "公司声音", "领导偏好叠加层", "A/B 验证"]
 IMAGE_REQUIRED_TERMS = ["元数据", "最终提交提示词", "参考图角色", "I3 成图级", "I2 候选图级", "I1 提示词包级"]
+WORKFLOW_EVOLUTION_REQUIRED_TERMS = [
+    "可移植的组织流程记忆",
+    "不得静默覆盖正式 Skill",
+    "同题 A/B",
+    "未见任务",
+    "独立评审",
+    "current.json",
+    "已接受版本",
+    "回滚",
+    "完整证据哈希链",
+    "resolve-task",
+    "cross-cutting",
+    "基础包升级后",
+    "共享写锁",
+    "observed-count",
+    "pointer-events",
+    "批准事件",
+    "符号链接",
+]
 
 FORBIDDEN_BINARY_SUFFIXES = {
     ".mp4", ".mov", ".avi", ".mkv", ".zip", ".tar", ".gz", ".7z", ".dmg", ".pkg",
@@ -246,6 +281,7 @@ def main() -> int:
         "skills/brand-voice-builder/SKILL.md",
         "skills/video-promo/SKILL.md",
         "skills/image-creation/SKILL.md",
+        "skills/workflow-evolution/SKILL.md",
     ):
         path = ROOT / relative
         if path.is_file():
@@ -257,6 +293,12 @@ def main() -> int:
     check_required_terms(ROOT / "skills/brand-voice-builder/SKILL.md", BRAND_VOICE_REQUIRED_TERMS, "brand voice skill", errors)
     check_required_terms(ROOT / "skills/video-promo/SKILL.md", VIDEO_REQUIRED_TERMS, "video skill", errors)
     check_required_terms(ROOT / "skills/image-creation/SKILL.md", IMAGE_REQUIRED_TERMS, "image skill", errors)
+    check_required_terms(
+        ROOT / "skills/workflow-evolution/SKILL.md",
+        WORKFLOW_EVOLUTION_REQUIRED_TERMS,
+        "workflow evolution skill",
+        errors,
+    )
 
     top_level = ROOT / "SKILL.md"
     if top_level.is_file() and "### 网页请求" in top_level.read_text(encoding="utf-8"):
@@ -266,8 +308,8 @@ def main() -> int:
         errors.append("promotional webpage must not be part of the input contract")
 
     version_path = ROOT / "VERSION"
-    if version_path.is_file() and version_path.read_text(encoding="utf-8").strip() != "0.4.1":
-        errors.append("VERSION must be 0.4.1")
+    if version_path.is_file() and version_path.read_text(encoding="utf-8").strip() != "0.5.0":
+        errors.append("VERSION must be 0.5.0")
     license_path = ROOT / "LICENSE"
     if license_path.is_file() and "Apache License" not in license_path.read_text(encoding="utf-8"):
         errors.append("LICENSE must contain Apache License 2.0 text")
@@ -289,6 +331,7 @@ def main() -> int:
     print("- environment-first and capability-first routing: OK")
     print("- official-source catalog and approval separation: OK")
     print("- online, installed, acquisition, offline-transfer, and handoff paths: OK")
+    print("- gated workflow evolution, inheritance, integrity, and rollback contracts: OK")
     print("- bundled third-party binaries and portable paths: absent")
     print("- relative links and open-source surface: OK")
     return 0
