@@ -93,7 +93,7 @@ class WorkflowEvolutionStructureTests(unittest.TestCase):
                     "--workspace",
                     str(workspace),
                     "--base-skill-version",
-                    "0.5.0",
+                    "0.5.1",
                 ],
                 cwd=ROOT,
                 text=True,

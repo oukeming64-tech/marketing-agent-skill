@@ -343,8 +343,8 @@ def main() -> int:
         errors.append("promotional webpage must not be part of the input contract")
 
     version_path = ROOT / "VERSION"
-    if version_path.is_file() and version_path.read_text(encoding="utf-8").strip() != "0.5.0":
-        errors.append("VERSION must be 0.5.0")
+    if version_path.is_file() and version_path.read_text(encoding="utf-8").strip() != "0.5.1":
+        errors.append("VERSION must be 0.5.1")
     license_path = ROOT / "LICENSE"
     if license_path.is_file() and "Apache License" not in license_path.read_text(encoding="utf-8"):
         errors.append("LICENSE must contain Apache License 2.0 text")

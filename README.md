@@ -2,7 +2,7 @@
 
 一个面向市场部的开源总控 Skill：员工只需要说明业务目标与事实边界，Agent 先侦测当前电脑和平台能力，再选择写作、公司声音、图像或视频工作流。
 
-当前版本：`0.5.0`
+当前版本：`0.5.1`
 
 ## 核心原则
 
@@ -113,11 +113,11 @@ python3 helpers/workflow_evolution.py init \
 
 python3 helpers/workflow_evolution.py verify \
   --workspace /path/to/marketing-agent-evolution \
-  --base-skill-version 0.5.0
+  --base-skill-version 0.5.1
 
 python3 helpers/workflow_evolution.py resolve-task \
   --workspace /path/to/marketing-agent-evolution \
-  --base-skill-version 0.5.0 \
+  --base-skill-version 0.5.1 \
   --primary-domain video \
   --secondary-domain copywriting \
   --include-tool-routing
