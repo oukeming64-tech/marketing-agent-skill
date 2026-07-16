@@ -11,6 +11,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+WORKFLOW_EVOLUTION_MODULES = [
+    "helpers/workflow_evolution_lib/__init__.py",
+    "helpers/workflow_evolution_lib/acceptance.py",
+    "helpers/workflow_evolution_lib/cli.py",
+    "helpers/workflow_evolution_lib/core.py",
+    "helpers/workflow_evolution_lib/experiments.py",
+    "helpers/workflow_evolution_lib/integrity.py",
+    "helpers/workflow_evolution_lib/query.py",
+]
+
 REQUIRED_FILES = [
     "README.md",
     "SKILL.md",
@@ -70,6 +80,13 @@ REQUIRED_FILES = [
     "helpers/writing_corpus_probe.py",
     "helpers/writing_source_locator.py",
     "helpers/workflow_evolution.py",
+    "helpers/workflow_evolution_lib/__init__.py",
+    "helpers/workflow_evolution_lib/acceptance.py",
+    "helpers/workflow_evolution_lib/cli.py",
+    "helpers/workflow_evolution_lib/core.py",
+    "helpers/workflow_evolution_lib/experiments.py",
+    "helpers/workflow_evolution_lib/integrity.py",
+    "helpers/workflow_evolution_lib/query.py",
     "scripts/build_package.py",
     "tests/test_capability_probe.py",
     "tests/test_build_package.py",
@@ -78,6 +95,7 @@ REQUIRED_FILES = [
     "tests/test_writing_corpus_probe.py",
     "tests/test_writing_source_locator.py",
     "tests/test_workflow_evolution.py",
+    "tests/test_workflow_evolution_structure.py",
     "tests/brand-voice-cases.md",
     "tests/copywriting-cases.md",
     "tests/video-cases.md",
@@ -266,6 +284,23 @@ def check_open_source_safety(errors: list[str]) -> None:
             errors.append(f"obsolete bundled-runtime contract found: {forbidden}")
 
 
+def check_workflow_evolution_structure(errors: list[str]) -> None:
+    facade = ROOT / "helpers/workflow_evolution.py"
+    if facade.is_file():
+        facade_lines = facade.read_text(encoding="utf-8").splitlines()
+        if len(facade_lines) > 40:
+            errors.append(f"workflow evolution compatibility entry exceeds 40 lines: {len(facade_lines)}")
+        if any(line.startswith("def ") for line in facade_lines):
+            errors.append("workflow evolution compatibility entry must not own implementation functions")
+    for relative in WORKFLOW_EVOLUTION_MODULES:
+        path = ROOT / relative
+        if not path.is_file():
+            continue
+        line_count = len(path.read_text(encoding="utf-8").splitlines())
+        if line_count > 450:
+            errors.append(f"workflow evolution module exceeds 450 lines and must be split: {relative} ({line_count})")
+
+
 def main() -> int:
     errors: list[str] = []
     for relative in REQUIRED_FILES:
@@ -308,8 +343,8 @@ def main() -> int:
         errors.append("promotional webpage must not be part of the input contract")
 
     version_path = ROOT / "VERSION"
-    if version_path.is_file() and version_path.read_text(encoding="utf-8").strip() != "0.5.0":
-        errors.append("VERSION must be 0.5.0")
+    if version_path.is_file() and version_path.read_text(encoding="utf-8").strip() != "0.5.1":
+        errors.append("VERSION must be 0.5.1")
     license_path = ROOT / "LICENSE"
     if license_path.is_file() and "Apache License" not in license_path.read_text(encoding="utf-8"):
         errors.append("LICENSE must contain Apache License 2.0 text")
@@ -317,6 +352,7 @@ def main() -> int:
     check_catalog(errors)
     check_relative_links(errors)
     check_open_source_safety(errors)
+    check_workflow_evolution_structure(errors)
 
     if errors:
         print("marketing-agent validation FAILED")
@@ -332,6 +368,7 @@ def main() -> int:
     print("- official-source catalog and approval separation: OK")
     print("- online, installed, acquisition, offline-transfer, and handoff paths: OK")
     print("- gated workflow evolution, inheritance, integrity, and rollback contracts: OK")
+    print("- workflow evolution module boundaries: OK")
     print("- bundled third-party binaries and portable paths: absent")
     print("- relative links and open-source surface: OK")
     return 0

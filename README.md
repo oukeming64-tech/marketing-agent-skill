@@ -2,7 +2,7 @@
 
 一个面向市场部的开源总控 Skill：员工只需要说明业务目标与事实边界，Agent 先侦测当前电脑和平台能力，再选择写作、公司声音、图像或视频工作流。
 
-当前版本：`0.5.0`
+当前版本：`0.5.1`
 
 ## 核心原则
 
@@ -113,15 +113,17 @@ python3 helpers/workflow_evolution.py init \
 
 python3 helpers/workflow_evolution.py verify \
   --workspace /path/to/marketing-agent-evolution \
-  --base-skill-version 0.5.0
+  --base-skill-version 0.5.1
 
 python3 helpers/workflow_evolution.py resolve-task \
   --workspace /path/to/marketing-agent-evolution \
-  --base-skill-version 0.5.0 \
+  --base-skill-version 0.5.1 \
   --primary-domain video \
   --secondary-domain copywriting \
   --include-tool-routing
 ```
+
+`helpers/workflow_evolution.py` 只保留稳定的兼容入口；实现按职责放在 `helpers/workflow_evolution_lib/`：工作区与安全写入、实验与证据门、完整性链、接受 / 回滚、只读解析和 CLI 分别由独立模块负责。原命令、schema 2.0 和记录格式不因拆分改变。
 
 覆盖层加载顺序固定为总控 → 按需工具路由 → 跨领域 → 次领域 → 主领域；更具体的规则只能在自己的职责内细化方法。
 
@@ -151,7 +153,8 @@ marketing-agent/
 ├── rules/                     # 人机边界、公司事实、审批权限
 ├── skills/                    # 写作、风格、图像、视频与工作流进化入口
 ├── references/                # 质量合同、工具候选、路由与进化合同
-├── helpers/                   # 只读探测器、候选选择器与进化状态管理器
+├── helpers/                   # 只读探测器、候选选择器与进化兼容入口
+│   └── workflow_evolution_lib/ # 按职责拆分的进化状态管理模块
 ├── bundled/templates/         # 报告、接力和进化记录模板；不含第三方运行时
 ├── fallback/                  # 无工具 / 无网 / 无命令执行能力时的降级路径
 ├── adapters/                  # 平台适配说明

@@ -109,6 +109,21 @@ observed signal
 
 `trunk-challenge` 还要求两名不同独立评审人通过，并在采用时显式批准主干变更。该标志不替代公司正式政策或安全审查。
 
+## 实现模块边界
+
+公开命令入口保持为 `helpers/workflow_evolution.py`，该文件只负责兼容导出与启动 CLI。实现位于 `helpers/workflow_evolution_lib/`，职责固定为：
+
+| 模块 | 唯一职责 |
+| --- | --- |
+| `core.py` | schema 常量、ID、路径安全、工作区初始化、原子写入与共享锁 |
+| `experiments.py` | 候选、证据快照、实验、评估与证据门 |
+| `integrity.py` | 记录哈希引用、连续指针事件与已接受证据链 |
+| `acceptance.py` | 提案、明确接受与批准回滚 |
+| `query.py` | 工作区只读校验、当前领域与组合任务解析 |
+| `cli.py` | 参数定义、命令分发与 JSON 输出 |
+
+拆分不得改变 CLI 参数、schema 2.0、记录路径、哈希内容、批准要求或异常语义。结构测试要求兼容入口不超过 40 行，任一实现模块不超过 450 行；超过时继续按职责拆分，不能把逻辑重新堆回入口或新建另一个巨型 `utils` 文件。
+
 ## 命令
 
 ```bash
@@ -118,12 +133,12 @@ python3 helpers/workflow_evolution.py init --workspace /shared/marketing-agent-e
 # 校验完整证据链与当前基础包兼容性
 python3 helpers/workflow_evolution.py verify \
   --workspace /shared/marketing-agent-evolution \
-  --base-skill-version 0.5.0
+  --base-skill-version 0.5.1
 
 # 按固定顺序解析一个视频 + 写作 + 工具路由任务的覆盖层
 python3 helpers/workflow_evolution.py resolve-task \
   --workspace /shared/marketing-agent-evolution \
-  --base-skill-version 0.5.0 \
+  --base-skill-version 0.5.1 \
   --primary-domain video \
   --secondary-domain copywriting \
   --include-tool-routing
@@ -155,7 +170,7 @@ python3 helpers/workflow_evolution.py accept \
 python3 helpers/workflow_evolution.py current \
   --workspace /shared/marketing-agent-evolution \
   --domain copywriting \
-  --base-skill-version 0.5.0
+  --base-skill-version 0.5.1
 
 # 有权负责人批准后恢复 manifest 中记录的上一版本
 python3 helpers/workflow_evolution.py rollback \
@@ -177,7 +192,7 @@ python3 helpers/workflow_evolution.py rollback \
 4. 状态管理器验证目标快照、改变指针并写入不可变回滚记录；随后重新运行 `verify`；
 5. 新建候选与实验修复问题，不篡改失败版本。
 
-基础版本形如 `base:0.5.0` 时，回滚表示删除该领域当前覆盖指针并使用基础 Skill；操作前仍需明确批准和备份 `current.json`。
+基础版本形如 `base:0.5.1` 时，回滚表示删除该领域当前覆盖指针并使用基础 Skill；操作前仍需明确批准和备份 `current.json`。
 
 ## 责任与权限
 
