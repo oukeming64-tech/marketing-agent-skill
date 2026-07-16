@@ -7,7 +7,7 @@ description: 市场部统一宣传 Agent。先明确人机责任与业务最小�
 
 ## 当前实施边界
 
-当前版本为 `0.4.0`。
+当前版本为 `0.4.1`。
 
 - 独立宣传写作：进入 `skills/copywriting/SKILL.md`。
 - 公司声音与领导风格提取：进入 `skills/brand-voice-builder/SKILL.md`。
