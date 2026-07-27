@@ -39,7 +39,7 @@ FORBIDDEN_SUFFIXES = {
 SENSITIVE_NAME = re.compile(
     r"(?i)(^|[._-])(\.env|credentials?|cookies?|tokens?|private[-_]?key|api[-_]?key)([._-]|$)|\.(pem|p12|pfx|key)$"
 )
-FIXED_TIMESTAMP = (2026, 7, 16, 0, 0, 0)
+FIXED_TIMESTAMP = (2026, 7, 27, 0, 0, 0)
 
 
 def included_files() -> list[Path]:

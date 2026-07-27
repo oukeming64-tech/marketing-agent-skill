@@ -174,12 +174,16 @@ def action_for_candidate(
     acquisition = candidate.get("acquisition", {})
     if not acquisition.get("plan_eligible"):
         if detection.status == "partial":
-            return "organization_review", "发现部分组织扩展，但公开来源元数据不足", "由组织管理员处理"
+            return (
+                "organization_review",
+                "发现部分组织扩展，但公开来源元数据不足",
+                "由安装判断人确认既有内部来源；无法核验则不获取",
+            )
         return None
 
     if install == "forbidden":
         return None
-    approval = "命中预批准" if candidate_id in preapproved else "安装前需确认"
+    approval = "命中预批准" if candidate_id in preapproved else "执行前需生成下载安装判断卡并确认"
     if network == "available":
         return "download_plan", "系统兼容且官方源已登记；解析版本后可进入获取计划", approval
     if network == "unavailable":
@@ -355,6 +359,7 @@ def render_markdown(
             f"- 外部上传：{upload}",
             f"- 付费 / 额度：{paid}",
             "- 安全边界：本工具只生成计划；未下载、未安装、未登录、未上传、未付费。",
+            "- 下载与安装判断卡：待获取候选执行前写入 `edit/download-install-decision-card.md`。",
             f"- 最小候选组合：{', '.join(selected_candidates) if selected_candidates else '无（人工接力）'}",
             "",
             "## 首选路由",
@@ -379,11 +384,13 @@ def render_markdown(
             "- [ ] 重新打开官方项目、下载与许可入口，确认清单未过期。",
             "- [ ] 确认安装范围、管理员权限、所需域名和回滚方式。",
             "- [ ] 官方提供签名 / 哈希时完成验证；未提供时记录这一事实。",
+            "- [ ] 读取下载与安装判断 Skill，生成判断卡；没有 IT / 网络部门时由当前设备的有权使用者自行决定。",
+            "- [ ] 只执行判断卡中明确同意的动作；安装同意不覆盖登录、付费、上传或发布。",
             "- [ ] 云服务确认白名单、认证、额度、数据上传和保留边界。",
             "- [ ] 当前设备无网时，由获准联网设备代取并校验；目标设备再次核对哈希。",
             "- [ ] 安装 / 开通后重新探测并运行最小真实样例。",
             "",
-            "> 候选清单不是授权清单。本计划没有完成上述步骤前，不得据此提高交付等级。",
+            "> 候选清单和获取计划都不是授权。判断卡未获得精确决定、安装未完成短测前，不得据此提高交付等级。",
             "",
         ]
     )
