@@ -51,6 +51,7 @@ class ToolCandidateSelectorTests(unittest.TestCase):
         routes, _, _ = self.choose(["media_probe"], network="available", install="allowed")
         self.assertEqual(routes[0].action, "download_plan")
         self.assertEqual(routes[0].candidate_id, "ffmpeg")
+        self.assertIn("下载安装判断卡", routes[0].approval)
 
     def test_offline_environment_outputs_transfer_plan_not_download(self) -> None:
         routes, _, _ = self.choose(["media_probe"], network="unavailable", install="ask")
@@ -161,6 +162,28 @@ class ToolCandidateSelectorTests(unittest.TestCase):
         self.assertEqual(routes[0].action, "verify_installed")
         self.assertEqual(routes[1].candidate_id, "kdenlive")
         self.assertEqual(routes[1].action, "download_plan")
+
+    def test_rendered_plan_routes_no_it_environment_to_decision_card(self) -> None:
+        routes, detections, alternatives = self.choose(
+            ["media_probe"],
+            network="available",
+            install="ask",
+        )
+        rendered = selector.render_markdown(
+            self.catalog,
+            routes,
+            detections,
+            alternatives,
+            "macos",
+            "arm64",
+            "available",
+            "ask",
+            "forbidden",
+            "forbidden",
+        )
+        self.assertIn("edit/download-install-decision-card.md", rendered)
+        self.assertIn("没有 IT / 网络部门时由当前设备的有权使用者自行决定", rendered)
+        self.assertIn("安装同意不覆盖登录、付费、上传或发布", rendered)
 
 
 if __name__ == "__main__":

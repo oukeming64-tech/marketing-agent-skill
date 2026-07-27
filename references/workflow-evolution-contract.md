@@ -133,12 +133,12 @@ python3 helpers/workflow_evolution.py init --workspace /shared/marketing-agent-e
 # 校验完整证据链与当前基础包兼容性
 python3 helpers/workflow_evolution.py verify \
   --workspace /shared/marketing-agent-evolution \
-  --base-skill-version 0.5.1
+  --base-skill-version 0.6.0
 
 # 按固定顺序解析一个视频 + 写作 + 工具路由任务的覆盖层
 python3 helpers/workflow_evolution.py resolve-task \
   --workspace /shared/marketing-agent-evolution \
-  --base-skill-version 0.5.1 \
+  --base-skill-version 0.6.0 \
   --primary-domain video \
   --secondary-domain copywriting \
   --include-tool-routing
@@ -170,7 +170,7 @@ python3 helpers/workflow_evolution.py accept \
 python3 helpers/workflow_evolution.py current \
   --workspace /shared/marketing-agent-evolution \
   --domain copywriting \
-  --base-skill-version 0.5.1
+  --base-skill-version 0.6.0
 
 # 有权负责人批准后恢复 manifest 中记录的上一版本
 python3 helpers/workflow_evolution.py rollback \
@@ -192,7 +192,7 @@ python3 helpers/workflow_evolution.py rollback \
 4. 状态管理器验证目标快照、改变指针并写入不可变回滚记录；随后重新运行 `verify`；
 5. 新建候选与实验修复问题，不篡改失败版本。
 
-基础版本形如 `base:0.5.1` 时，回滚表示删除该领域当前覆盖指针并使用基础 Skill；操作前仍需明确批准和备份 `current.json`。
+基础版本形如 `base:0.6.0` 时，回滚表示删除该领域当前覆盖指针并使用基础 Skill；操作前仍需明确批准和备份 `current.json`。
 
 ## 责任与权限
 

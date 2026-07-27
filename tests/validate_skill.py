@@ -38,6 +38,7 @@ REQUIRED_FILES = [
     "skills/brand-voice-builder/SKILL.md",
     "skills/video-promo/SKILL.md",
     "skills/image-creation/SKILL.md",
+    "skills/download-install-decision/SKILL.md",
     "skills/workflow-evolution/SKILL.md",
     "references/writing-quality-contract.md",
     "references/brand-voice-contract.md",
@@ -60,6 +61,7 @@ REQUIRED_FILES = [
     "bundled/templates/capability-report.md",
     "bundled/templates/environment-report.md",
     "bundled/templates/tool-acquisition-plan.md",
+    "bundled/templates/download-install-decision-card.md",
     "bundled/templates/editor-handoff.md",
     "bundled/templates/image-brief.md",
     "bundled/templates/image-prompt-record.md",
@@ -102,6 +104,7 @@ REQUIRED_FILES = [
     "tests/video-routing-comparison.md",
     "tests/image-cases.md",
     "tests/operating-boundary-cases.md",
+    "tests/download-install-decision-cases.md",
     "tests/workflow-evolution-cases.md",
     "tests/workflow-evolution-comparison.md",
     "adapters/qclaw/README.md",
@@ -116,15 +119,30 @@ OBSOLETE_PATHS = [
 
 TOP_LEVEL_REQUIRED_TERMS = [
     "市场部人员负责业务输入和业务判断",
+    "项目知识入口路由",
+    "Obsidian 与 ima",
+    "国内个人版 WorkBuddy",
     "先侦测当前环境",
     "获批在线能力优先",
     "按候选清单择优获取",
     "无网时生成代取清单",
+    "skills/download-install-decision/SKILL.md",
+    "edit/download-install-decision-card.md",
+    "安装判断人",
     "候选清单只是公开、可审计的选择范围",
     "宣传网页：当前不在本 Agent 范围",
     "edit/tool-acquisition-plan.md",
     "融合式工作流进化",
     "候选不得静默改写主干",
+]
+
+WORKBUDDY_KNOWLEDGE_ENTRY_REQUIRED_TERMS = [
+    "个人版项目知识入口",
+    "Obsidian Vault",
+    "ima 知识库",
+    "当前事实源",
+    "政府联系人",
+    "marketing-agent-evolution/",
 ]
 
 BOUNDARY_REQUIRED_TERMS = [
@@ -135,7 +153,9 @@ BOUNDARY_REQUIRED_TERMS = [
     "无外网时怎么做",
     "环境明确不允许安装时怎么做",
     "清单出现工具不等于授权",
-    "最小能力申请卡",
+    "下载与安装判断卡",
+    "没有 IT / 网络部门时",
+    "安装判断人",
     "最终发布确认",
     "组织工作流进化边界",
     "current.json",
@@ -156,6 +176,29 @@ VIDEO_REQUIRED_TERMS = [
 COPYWRITING_REQUIRED_TERMS = ["事实底账", "去 AI 味", "W3 审核稿级", "W2 候选稿级", "W1 结构稿级", "不编造"]
 BRAND_VOICE_REQUIRED_TERMS = ["发布过不等于领导喜欢", "训练集", "保留集", "公司声音", "领导偏好叠加层", "A/B 验证"]
 IMAGE_REQUIRED_TERMS = ["元数据", "最终提交提示词", "参考图角色", "I3 成图级", "I2 候选图级", "I1 提示词包级"]
+DOWNLOAD_INSTALL_DECISION_REQUIRED_TERMS = [
+    "当前执行员工",
+    "安装判断人",
+    "可自行决定",
+    "谨慎确认",
+    "停止",
+    "edit/download-install-decision-card.md",
+    "登录、付费、上传和发布",
+    "已失效",
+    "smoke test",
+    "政府联系人",
+]
+DOWNLOAD_INSTALL_DECISION_CASE_REQUIRED_TERMS = [
+    "无 IT 的官方应用安装",
+    "安装同意与账号动作分离",
+    "管理员权限与后台服务",
+    "来源或版本变化",
+    "安全底线",
+    "无网代取",
+    "员工拒绝安装",
+    "安装完成但能力未跑通",
+    "政府业务资料",
+]
 WORKFLOW_EVOLUTION_REQUIRED_TERMS = [
     "可移植的组织流程记忆",
     "不得静默覆盖正式 Skill",
@@ -316,6 +359,7 @@ def main() -> int:
         "skills/brand-voice-builder/SKILL.md",
         "skills/video-promo/SKILL.md",
         "skills/image-creation/SKILL.md",
+        "skills/download-install-decision/SKILL.md",
         "skills/workflow-evolution/SKILL.md",
     ):
         path = ROOT / relative
@@ -329,9 +373,27 @@ def main() -> int:
     check_required_terms(ROOT / "skills/video-promo/SKILL.md", VIDEO_REQUIRED_TERMS, "video skill", errors)
     check_required_terms(ROOT / "skills/image-creation/SKILL.md", IMAGE_REQUIRED_TERMS, "image skill", errors)
     check_required_terms(
+        ROOT / "skills/download-install-decision/SKILL.md",
+        DOWNLOAD_INSTALL_DECISION_REQUIRED_TERMS,
+        "download and install decision skill",
+        errors,
+    )
+    check_required_terms(
+        ROOT / "tests/download-install-decision-cases.md",
+        DOWNLOAD_INSTALL_DECISION_CASE_REQUIRED_TERMS,
+        "download and install decision cases",
+        errors,
+    )
+    check_required_terms(
         ROOT / "skills/workflow-evolution/SKILL.md",
         WORKFLOW_EVOLUTION_REQUIRED_TERMS,
         "workflow evolution skill",
+        errors,
+    )
+    check_required_terms(
+        ROOT / "adapters/workbuddy/README.md",
+        WORKBUDDY_KNOWLEDGE_ENTRY_REQUIRED_TERMS,
+        "WorkBuddy knowledge entry adapter",
         errors,
     )
 
@@ -343,8 +405,8 @@ def main() -> int:
         errors.append("promotional webpage must not be part of the input contract")
 
     version_path = ROOT / "VERSION"
-    if version_path.is_file() and version_path.read_text(encoding="utf-8").strip() != "0.5.1":
-        errors.append("VERSION must be 0.5.1")
+    if version_path.is_file() and version_path.read_text(encoding="utf-8").strip() != "0.6.0":
+        errors.append("VERSION must be 0.6.0")
     license_path = ROOT / "LICENSE"
     if license_path.is_file() and "Apache License" not in license_path.read_text(encoding="utf-8"):
         errors.append("LICENSE must contain Apache License 2.0 text")
@@ -365,6 +427,8 @@ def main() -> int:
     print(f"- required files: {len(REQUIRED_FILES)}/{len(REQUIRED_FILES)}")
     print(f"- markdown files checked: {md_count}")
     print("- environment-first and capability-first routing: OK")
+    print("- optional Obsidian and ima project knowledge entry routing: OK")
+    print("- no-IT download and install decision-card routing: OK")
     print("- official-source catalog and approval separation: OK")
     print("- online, installed, acquisition, offline-transfer, and handoff paths: OK")
     print("- gated workflow evolution, inheritance, integrity, and rollback contracts: OK")
