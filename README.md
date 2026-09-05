@@ -2,7 +2,21 @@
 
 一个面向市场部的开源总控 Skill：员工只需要说明业务目标与事实边界，Agent 先侦测当前电脑和平台能力，再选择写作、公司声音、图像或视频工作流。
 
-当前版本：`0.6.0`
+当前版本：`0.6.1`
+
+## 第一次使用
+
+从 [最新发布包](https://github.com/oukeming64-tech/marketing-agent-skill/releases/latest) 下载 ZIP，解压后按平台的 Skill 导入方式选择 `marketing-agent/` 文件夹。能读取本地文件的 Agent 也可以直接读取其中的 `SKILL.md`。
+
+把已审核材料放在任务目录，然后说：
+
+> 根据这份活动通知，写一篇公众号稿、一张海报的文案和 30 秒旁白。共用时间、地点和报名信息，保持各渠道自己的表达；有未确认事实就标出来。先交付到本地，供我审核。
+
+修改时可以直接说：
+
+> 活动时间改为下午两点，请把这场活动尚未发布的物料同步更新，告诉我哪些成品需要重新生成。
+
+0.6.1 新增 [活动物料联动](references/campaign-materials.md)，共用事实变化时同步更新受影响的未发布物料。现有单篇写作、品牌声音与工具选择能力继续使用原入口。
 
 ## 核心原则
 
@@ -124,11 +138,11 @@ python3 helpers/workflow_evolution.py init \
 
 python3 helpers/workflow_evolution.py verify \
   --workspace /path/to/marketing-agent-evolution \
-  --base-skill-version 0.6.0
+  --base-skill-version 0.6.1
 
 python3 helpers/workflow_evolution.py resolve-task \
   --workspace /path/to/marketing-agent-evolution \
-  --base-skill-version 0.6.0 \
+  --base-skill-version 0.6.1 \
   --primary-domain video \
   --secondary-domain copywriting \
   --include-tool-routing

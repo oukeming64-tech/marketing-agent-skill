@@ -62,8 +62,8 @@ marketing-agent-evolution/
 
 任务开始时：
 
-1. 若共享工作区存在，运行 `verify --base-skill-version 0.6.0`，核对当前指针、版本文件、候选 → 实验 → 评估 → 提案完整证据哈希链和基础版本兼容性；
-2. 运行 `resolve-task --base-skill-version 0.6.0 --primary-domain <领域>`；需要工具选择时加 `--include-tool-routing`，组合任务用 `--secondary-domain`；
+1. 若共享工作区存在，运行 `verify --base-skill-version 0.6.1`，核对当前指针、版本文件、候选 → 实验 → 评估 → 提案完整证据哈希链和基础版本兼容性；
+2. 运行 `resolve-task --base-skill-version 0.6.1 --primary-domain <领域>`；需要工具选择时加 `--include-tool-routing`，组合任务用 `--secondary-domain`；
 3. 加载顺序固定为 `orchestrator → tool-routing（按需）→ cross-cutting → secondary → primary`。后加载的具体领域规则只能在自己的职责内细化方法，不能跨领域覆盖前面的事实、权限或总控边界；
 4. 已接受版本只细化领域方法，不自动获得安装、上传、付费、删除或发布权限；
 5. 工作区不存在时使用基础 Skill；校验失败或覆盖层所用基础版本与当前包不一致时停用相关覆盖层、报告原因，不回退到未验证的候选版本。
@@ -108,7 +108,7 @@ python3 helpers/workflow_evolution.py start-experiment \
   --candidate-id candidate-0001 \
   --trunk-principle "事实与审批边界高于风格改进" \
   --change "该渠道开头先写一个可核验结果" \
-  --base-skill-version 0.6.0 \
+  --base-skill-version 0.6.1 \
   --artifact /path/to/candidate-workflow.md
 ```
 
